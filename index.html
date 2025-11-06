@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For ANN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .symbols-canvas {
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+        
+        .text-container {
+            position: relative;
+            z-index: 1;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            
+            opacity: 0;
+            transition: opacity 3s ease-in-out;
+        }
+
+        .is-visible {
+            opacity: 1;
+        }
+
+        .typed-text-style {
+            color: black;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+
+        .large-text {
+            font-size: 48px; 
+            @media (min-width: 640px) {
+                font-size: 80px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-black overflow-hidden h-screen">
+
+    <canvas id="symbolsCanvas" class="symbols-canvas"></canvas>
+
+    <div id="textContainer" class="text-container">
+        <span id="typedText" class="large-text typed-text-style"></span>
+    </div>
+
+    <script>
+        const SYMBOLS = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+=-/?<>{}[]|\\~:;\"'.,ΛΠΞΣΦΨΩαβγδεζηθικλμνξοπρστυφχψψωアァカサタナハマヤラワガザダバパピビヂヅグブプペベデゼゲ";
+        const SYMBOL_POOL = SYMBOLS.split('');
+        
+        const symbolsFontSize = 7; 
+        
+        const symbolsCanvas = document.getElementById('symbolsCanvas');
+        const symbolsCtx = symbolsCanvas.getContext('2d');
+        
+        const typedTextElement = document.getElementById('typedText');
+        const textContainer = document.getElementById('textContainer');
+        
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        
+        const TARGET_TEXT = "Ты самая лучшая девушка на земле, твои глаза...";
+        let textIndex = 0;
+        const typingSpeed = 150;
+        
+        function getRandomSymbol() {
+            return SYMBOL_POOL[Math.floor(Math.random() * SYMBOL_POOL.length)];
+        }
+
+        function initializeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+
+            symbolsCanvas.width = width;
+            symbolsCanvas.height = height;
+        }
+
+        function drawStaticBackground() {
+            initializeCanvas();
+
+            symbolsCtx.fillStyle = 'rgb(0, 0, 0)'; 
+            symbolsCtx.fillRect(0, 0, width, height);
+
+            symbolsCtx.font = `${symbolsFontSize}px monospace`;
+
+            const columns = Math.ceil(width / symbolsFontSize);
+            const rows = Math.ceil(height / symbolsFontSize);
+
+            symbolsCtx.fillStyle = 'rgba(255, 255, 255, 1.0)';
+
+            for (let j = 0; j < rows; j++) {
+                for (let i = 0; i < columns; i++) {
+                    const text = getRandomSymbol();
+                    const x = i * symbolsFontSize;
+                    const y = (j + 1) * symbolsFontSize;
+                    
+                    symbolsCtx.fillText(text, x, y);
+                }
+            }
+        }
+        
+        function typeText() {
+            if (textIndex < TARGET_TEXT.length) {
+                typedTextElement.textContent += TARGET_TEXT.charAt(textIndex);
+                textIndex++;
+                setTimeout(typeText, typingSpeed);
+            }
+        }
+
+        window.addEventListener('resize', drawStaticBackground);
+
+        window.onload = function() {
+            drawStaticBackground();
+            textContainer.classList.add('is-visible');
+            setTimeout(typeText, 500); 
+        };
+
+    </script>
+</body>
+</html>
